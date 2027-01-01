@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import type { Everything } from '../src/data/store'
 import { DEFAULT_SETTINGS, KINDS, type Settings } from '../src/data/types'
 import { agendaFor, busyEvening, clashes, dueOn, earlier, occursOn } from '../src/lib/agenda'
@@ -10,6 +10,9 @@ import { suggest } from '../src/lib/suggest'
 import { understand } from '../src/lib/understand'
 
 const today = '2026-12-31' // a Thursday
+// Words like "tomorrow" read the real clock, so it is held still.
+beforeAll(() => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date(2026, 11, 31, 12)) })
+afterAll(() => { vi.useRealTimers() })
 const u = (text: string) => understand(text, { today, recipes: allRecipes([]), partner: 'Sam' })
 const empty = () => Object.fromEntries(KINDS.map((k) => [k, []])) as unknown as Everything
 
@@ -121,7 +124,7 @@ it('adds up a month of money', () => {
 })
 
 it('adds up real listening history, and nothing else', () => {
-  const months = readListening([[{ endTime: '2026-05-20 15:00', artistName: 'A', trackName: 't', msPlayed: 600000 }, { ts: '2026-05-21T15:00:00Z', master_metadata_album_artist_name: 'B', ms_played: 1200000 }, { ts: '2026-05-21T15:00:00Z', master_metadata_album_artist_name: null, ms_played: 99 }]])
+  const months = readListening([[{ endTime: '2026-05-20 10:00', artistName: 'A', trackName: 't', msPlayed: 600000 }, { ts: '2026-05-21T10:00:00Z', master_metadata_album_artist_name: 'B', ms_played: 1200000 }, { ts: '2026-05-21T10:00:00Z', master_metadata_album_artist_name: null, ms_played: 99 }]])
   expect(lastWeek(months.map((m) => ({ ...m, id: m.month })))).toMatchObject({ until: '2026-05-21', minutes: 30, top: 'B' })
   expect(lastWeek([])).toBeNull()
   expect(() => readListening([{ nope: 1 }])).toThrow()
