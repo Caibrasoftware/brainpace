@@ -358,6 +358,7 @@ dialog::backdrop { background: rgb(10 8 25 / .5); }
 :root[data-quiet=true] .widget, :root[data-quiet=true] .dump, :root[data-quiet=true] .facts, :root[data-contrast=high] :is(.widget, .banner, .dump, .facts, .figures, .kid, .suggestion, .notes li, .welcome, .catchup, dialog, .settings > section) { border: 1.5px solid var(--line); }
 :root[data-contrast=high] :is(.side a[aria-current], .bottom) { border: 2px solid var(--ink); }
 
+@media (min-width: 761px) and (max-width: 1180px) { .nook { width: 34%; } }
 @media (max-width: 1180px) { .widgets > .widget { grid-column: span 12; } .widgets > :is(.w-calendar, .w-bestie) { grid-column: span 24; } }
 @media (max-width: 1060px) {
   .split { grid-template-columns: minmax(0, 1fr); }
