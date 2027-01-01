@@ -1,0 +1,46 @@
+{
+  "name": "brainpace",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "start": "vite build && vite preview --port 4173",
+    "start:lan": "vite build && vite preview --port 4173 --host",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@fontsource-variable/atkinson-hyperlegible-next": "^6.0.1",
+    "@fontsource-variable/gabarito": "^6.0.1",
+    "@fontsource-variable/grenze-gotisch": "^6.0.2",
+    "@fontsource-variable/pixelify-sans": "^6.0.1",
+    "@fontsource/young-serif": "^6.0.2",
+    "@supabase/supabase-js": "^2.121.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "dexie": "^4.4.7",
+    "dexie-react-hooks": "^4.4.0",
+    "lucide-react": "^1.98.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vite": "^8.4.6",
+    "vite-plugin-pwa": "^2.0.0"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@playwright/test": "^1.63.0",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "fake-indexeddb": "^6.2.9",
+    "tsx": "^4.23.18",
+    "typescript": "^7.1.2",
+    "vite-plugin-singlefile": "^2.3.4",
+    "vitest": "^5.1.2"
+  }
+}

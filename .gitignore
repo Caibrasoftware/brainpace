@@ -1,0 +1,10 @@
+node_modules
+dist
+dist-preview
+dist-test
+# The old local server and its database
+/server
+/data
+test-results
+playwright-report
+.env
