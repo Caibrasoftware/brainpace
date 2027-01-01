@@ -1,53 +1,41 @@
 import { useState } from 'react'
-import { ArrowDown, ArrowUp, Play, SlidersHorizontal } from 'lucide-react'
-import { useApp, useTaskActions } from '../app-state'
-import { Capacity } from '../components/Capacity'
+import { ArrowDown, ArrowUp, SlidersHorizontal } from 'lucide-react'
+import { useApp } from '../app-state'
+import { Banner } from '../components/Banner'
 import { CatchUp } from '../components/CatchUp'
-import { Path } from '../components/Path'
 import { QuestMap } from '../components/QuestMap'
-import { RoutineItems, routineNote } from '../components/RoutineCard'
 import { Hero } from '../components/sprites'
-import { Choice, Toggle } from '../components/ui'
-import { add, saveSettings } from '../data/store'
-import type { Settings, WidgetId } from '../data/types'
-import { bestie } from '../lib/bestie'
-import { addDays, dayOf, friendlyDay, longDay, shortWeekday } from '../lib/dates'
-import { startFocus } from '../lib/focus'
-import { itemsFor, logId, planDay, routinesFor } from '../lib/plan'
+import { Choice, Dialog, Toggle } from '../components/ui'
+import { saveSettings } from '../data/store'
+import { DEFAULT_SETTINGS, type Settings, type WidgetId } from '../data/types'
+import { planDay } from '../lib/plan'
 import { REALMS, THEMES } from '../lib/themes'
-import { say, taskWord, thingWord } from '../lib/words'
+import { Widget, WIDGETS } from '../widgets'
 
-const NAMES: Record<WidgetId, string> = { now: 'Next up', bestie: 'Bestie', routine: 'Routine', dump: 'Brain dump', week: 'The next seven days', wins: 'What you’ve done lately' }
-
-function greeting(name: string) {
-  const h = new Date().getHours()
-  const part = h < 5 ? 'Still up' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'
-  return name ? `${part}, ${name}` : part
-}
+const ESSENTIAL: WidgetId[] = ['priorities', 'calendar', 'dump']
 
 export function Home() {
-  const { tasks, settings, day, level } = useApp()
+  const { tasks, settings: s, day, level } = useApp()
   const [arranging, setArranging] = useState(false)
   const { visible, held, done } = planDay(tasks, day, level)
-  const shown = settings.widgets.filter((w) => w.on)
-  const move = (i: number, by: number) => { const w = [...settings.widgets]; [w[i], w[i + by]] = [w[i + by], w[i]]; void saveSettings({ widgets: w }) }
+  const move = (i: number, by: number) => { const w = [...s.dashboard]; [w[i], w[i + by]] = [w[i + by], w[i]]; void saveSettings({ dashboard: w }) }
   return (
     <>
-      <div className="hero">
-        <div className="hero-top"><div><h1>{greeting(settings.name)}</h1><p>{longDay(day)}</p></div><Capacity /></div>
-        {!settings.quiet && (settings.mode === 'rpg' ? <QuestMap done={done} ahead={visible} held={held.length} /> : <Path done={done} ahead={visible} />)}
-      </div>
-      {!settings.welcomed && <Welcome />}
+      <Banner />
+      {s.mode === 'rpg' && !s.quiet && <QuestMap done={done} ahead={visible} held={held.length} />}
+      {!s.welcomed && <Welcome />}
       <CatchUp />
-      <div className="widgets">{shown.map((w) => <Widget key={w.id} id={w.id} />)}</div>
-      <button type="button" className="text" aria-expanded={arranging} onClick={() => setArranging(!arranging)}><SlidersHorizontal aria-hidden />{arranging ? 'Finish arranging' : say('Arrange this page')}</button>
-      {arranging && <ul className="rows arrange">{settings.widgets.map((w, i) => (
-        <li key={w.id} className="row">
-          <Toggle label={NAMES[w.id]} on={w.on} onChange={(on) => void saveSettings({ widgets: settings.widgets.map((x) => (x.id === w.id ? { ...x, on } : x)) })} />
-          <button type="button" className="icon" disabled={i === 0} aria-label={`Move ${NAMES[w.id]} up`} onClick={() => move(i, -1)}><ArrowUp aria-hidden /></button>
-          <button type="button" className="icon" disabled={i === settings.widgets.length - 1} aria-label={`Move ${NAMES[w.id]} down`} onClick={() => move(i, 1)}><ArrowDown aria-hidden /></button>
-        </li>
-      ))}</ul>}
+      <div className="day-head"><h2>Your day, your way</h2><p>Make room for what matters.</p>
+        <button type="button" className="pill" onClick={() => setArranging(true)}><SlidersHorizontal aria-hidden />Customize widgets</button></div>
+      <div className="widgets">{s.dashboard.filter((w) => w.on && WIDGETS[w.id]).map((w) => <Widget key={w.id} id={w.id} />)}</div>
+      {arranging && <Dialog title="Customize widgets" onClose={() => setArranging(false)} className="sheet">
+        <p>Changes show right away. Hiding a widget never deletes what’s in it.</p>
+        <div className="buttons"><button type="button" onClick={() => void saveSettings({ dashboard: s.dashboard.map((w) => ({ ...w, on: ESSENTIAL.includes(w.id) })) })}>Just the essentials</button><button type="button" onClick={() => void saveSettings({ dashboard: DEFAULT_SETTINGS.dashboard })}>Restore defaults</button></div>
+        <ul className="rows">{s.dashboard.map((w, i) => WIDGETS[w.id] && (
+          <li key={w.id} className="row"><Toggle label={WIDGETS[w.id].name} on={w.on} onChange={(on) => void saveSettings({ dashboard: s.dashboard.map((x) => (x.id === w.id ? { ...x, on } : x)) })} />
+            <button type="button" className="icon" disabled={i === 0} aria-label={`Move ${WIDGETS[w.id].name} up`} onClick={() => move(i, -1)}><ArrowUp aria-hidden /></button>
+            <button type="button" className="icon" disabled={i === s.dashboard.length - 1} aria-label={`Move ${WIDGETS[w.id].name} down`} onClick={() => move(i, 1)}><ArrowDown aria-hidden /></button></li>))}</ul>
+      </Dialog>}
     </>
   )
 }
@@ -95,79 +83,3 @@ export function ThemePicker() {
   )
 }
 
-function Widget({ id }: { id: WidgetId }) {
-  const W = { now: Now, bestie: Bestie, routine: RoutineWidget, dump: Dump, week: Week, wins: Wins }[id]
-  return <section className={`widget w-${id}`}><W /></section>
-}
-
-function Now() {
-  const { tasks, day, level, openTask, openCapture, settings } = useApp()
-  const { finish } = useTaskActions()
-  const [skip, setSkip] = useState(0)
-  const { visible, done } = planDay(tasks, day, level)
-  if (!visible.length) return (
-    <><h2>{done.length ? say('That’s today done') : say('Nothing planned for today')}</h2>
-      <p>{done.length ? bestie('allDone', settings.tone, settings.swearing, day) : say('What’s one thing that would make today easier?')}</p>
-      <div className="buttons"><button type="button" className={done.length ? '' : 'main'} onClick={openCapture}>{done.length ? say('Add something anyway') : say('Add one thing')}</button></div></>
-  )
-  const t = visible[skip % visible.length]
-  const step = t.steps.find((s) => !s.done)
-  return (
-    <><p>{skip % visible.length === 0 ? say('Next up') : say('Or this one')}</p>
-      <h2 className="big"><button type="button" onClick={() => openTask(t.id)}>{t.title}</button></h2>
-      {step && <p>{say('Start with:')} {step.title}</p>}
-      <div className="buttons">
-        <button type="button" className="main" onClick={() => { void startFocus(t, t.minutes); location.hash = 'focus' }}><Play aria-hidden />{say('Start')}</button>
-        <button type="button" onClick={() => void finish(t)}>{say('Mark done')}</button>
-        {visible.length > 1 && <button type="button" onClick={() => setSkip(skip + 1)}>{say('Something else')}</button>}
-      </div></>
-  )
-}
-
-function Bestie() {
-  const { settings, level, day, tasks } = useApp()
-  const [n, setN] = useState(0)
-  if (settings.tone === 'off') return <><h2>Bestie is off</h2><p>Turn it back on in <a href="#my-settings">Settings</a>, or hide this box with Arrange.</p></>
-  const { visible, done } = planDay(tasks, day, level)
-  const moment = level === 'low' ? 'low' : visible.length ? 'hello' : done.length ? 'allDone' : 'empty'
-  return <><h2>{say('Bestie')}</h2><p className="says">{bestie(moment, settings.tone, settings.swearing, n)}</p>
-    <div className="buttons">{moment !== 'empty' && moment !== 'allDone' && <button type="button" onClick={() => setN(n + 1)}>Say something else</button>}<a className="button" href="#my-settings">Change the tone</a></div></>
-}
-
-function RoutineWidget() {
-  const { routines, logs, day, level } = useApp()
-  const due = routinesFor(routines, day)
-  const r = due.find((x) => !logs.find((l) => l.id === logId(x.id, day))?.finishedAt)
-  if (!r) return <><h2>{due.length ? say('Routines done for today') : say('No routine today')}</h2><p>{due.length ? 'All of them. Lovely.' : say('A routine here is a flexible list. Miss a day and nothing breaks.')}</p><div className="buttons"><a className="button" href="#routines">{routines.length ? say('See routines') : say('Make a routine')}</a></div></>
-  const note = routineNote(r, itemsFor(r, level).length < r.items.length)
-  return <><h2>{r.name}</h2>{note && <p>{note}</p>}<RoutineItems routine={r} /></>
-}
-
-function Dump() {
-  const { thoughts, toast } = useApp()
-  const [text, setText] = useState('')
-  const waiting = thoughts.filter((t) => !t.kept).length
-  const save = () => { const t = text.trim(); if (t) { void add('thought', { text: t, createdAt: Date.now(), kept: false }); setText(''); toast(say('Saved in Brain dump.')) } }
-  return <><h2>{say('Brain dump')}</h2>
-    <form onSubmit={(e) => { e.preventDefault(); save() }}>
-      <textarea rows={2} aria-label={say('Brain dump')} placeholder={say('Whatever’s taking up space')} value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) save() }} />
-      <div className="buttons"><button type="submit" disabled={!text.trim()}>{say('Put it down')}</button>{waiting > 0 && <a className="button" href="#dump">Sort {waiting}</a>}</div>
-    </form></>
-}
-
-function Week() {
-  const { tasks } = useApp()
-  const { day } = useApp()
-  return <><h2>{say('The next seven days')}</h2><ol className="week">{Array.from({ length: 7 }, (_, i) => addDays(day, i)).map((d) => {
-    const n = tasks.filter((t) => t.status === 'open' && t.day === d).length
-    return <li key={d}><a href="#tasks" aria-label={`${friendlyDay(d)}: ${taskWord(n)}`}><span>{d === day ? 'Today' : shortWeekday(d)}</span><span className="beads" aria-hidden>{Array.from({ length: Math.min(n, 5) }, (_, k) => <i key={k} />)}</span><b>{n || ''}</b></a></li>
-  })}</ol></>
-}
-
-function Wins() {
-  const { tasks, day } = useApp()
-  const since = addDays(day, -6)
-  const wins = tasks.filter((t) => t.status === 'done' && t.closedAt && dayOf(t.closedAt) >= since).sort((a, b) => b.closedAt! - a.closedAt!)
-  if (!wins.length) return <><h2>{say('What you’ve done lately')}</h2><p>{say('Finished things collect here, so you can see them instead of forgetting them.')}</p></>
-  return <><h2>{`${thingWord(wins.length)} finished this week`}</h2><ul className="wins">{wins.slice(0, 3).map((t) => <li key={t.id}>{t.title}</li>)}</ul><div className="buttons"><a className="button" href="#progress">{say('See everything')}</a></div></>
-}

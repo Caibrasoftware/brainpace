@@ -27,7 +27,7 @@ export default defineConfig(({ mode }) => {
         manifest: {
           name: 'BrainPace', short_name: 'BrainPace', description: 'Your life. Your brain. Your pace.',
           // Relative, so the app installs correctly from a subfolder such as github.io/brainpace/.
-          display: 'standalone', start_url: '.', scope: '.', background_color: '#e9e3f8', theme_color: '#e9e3f8',
+          display: 'standalone', start_url: '.', scope: '.', background_color: '#f6f3f9', theme_color: '#f6f3f9',
           icons: [
             { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
             { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },

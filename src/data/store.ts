@@ -55,21 +55,21 @@ export const newTask = (title: string, extra: Partial<Task> = {}): Task => ({
 
 export type Item<K extends Kind> = KindMap[K] & { id: string }
 
-/** Live list of one kind. Undefined only while the first read is running. */
-export function useAll<K extends Kind>(kind: K): Item<K>[] | undefined {
-  return useLiveQuery(async () => {
-    const rows = (await db.records.where('kind').equals(kind).toArray()) as unknown as Rec<K>[]
-    return rows.filter((r) => !r.deleted).map((r) => ({ ...r.data, id: r.id }))
-  }, [kind])
-}
-
 export const rawLog = async (id: string) => { const r = await db.records.get(id); return r && !r.deleted ? r : undefined }
 
 export const withDefaults = (saved?: Partial<Settings>): Settings => {
   const s = { ...DEFAULT_SETTINGS, ...saved }
-  const missing = DEFAULT_SETTINGS.widgets.filter((w) => !s.widgets.some((x) => x.id === w.id))
-  return missing.length ? { ...s, widgets: [...s.widgets, ...missing] } : s
+  const missing = DEFAULT_SETTINGS.dashboard.filter((w) => !s.dashboard.some((x) => x.id === w.id))
+  return missing.length ? { ...s, dashboard: [...s.dashboard, ...missing] } : s
 }
+export type Everything = { [K in Kind]: Item<K>[] }
+/** Every saved thing, by kind, kept live. Undefined only while the first read is running. */
+export const useEverything = () => useLiveQuery(async () => {
+  const all = Object.fromEntries(KINDS.map((k) => [k, [] as unknown[]])) as unknown as Everything
+  // Kinds from a newer version are left alone.
+  for (const r of await db.records.toArray()) if (!r.deleted) (all[r.kind] as unknown[] | undefined)?.push({ ...r.data, id: r.id })
+  return all
+})
 export const getSettings = async () => {
   const row = await db.records.get('settings')
   return withDefaults(row && !row.deleted ? (row.data as Settings) : undefined)
@@ -92,7 +92,19 @@ const SHAPE: Record<Kind, (d: Record<string, unknown>) => boolean> = {
   routine: (d) => typeof d.name === 'string' && Array.isArray(d.days) && Array.isArray(d.items),
   routineLog: (d) => typeof d.day === 'string' && Array.isArray(d.doneItemIds),
   focus: (d) => typeof d.title === 'string' && typeof d.minutes === 'number',
-  settings: (d) => d.widgets === undefined || Array.isArray(d.widgets),
+  settings: (d) => d.dashboard === undefined || Array.isArray(d.dashboard),
+  event: (d) => typeof d.title === 'string' && typeof d.day === 'string',
+  recipe: (d) => typeof d.title === 'string' && Array.isArray(d.ingredients) && Array.isArray(d.steps) && Array.isArray(d.contains),
+  meal: (d) => typeof d.recipeId === 'string' && typeof d.day === 'string',
+  grocery: (d) => typeof d.name === 'string' && Array.isArray(d.needs),
+  pantry: (d) => typeof d.name === 'string',
+  money: (d) => typeof d.name === 'string' && typeof d.amount === 'number' && Array.isArray(d.paid),
+  child: (d) => typeof d.name === 'string',
+  interest: (d) => typeof d.title === 'string',
+  win: (d) => typeof d.text === 'string' && typeof d.day === 'string',
+  note: (d) => typeof d.body === 'string',
+  listening: (d) => !!d.days && !!d.artists,
+  chore: (d) => typeof d.title === 'string',
 }
 
 /** Adds what is in the file. Items with the same id are replaced; nothing else is touched. */

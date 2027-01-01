@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { useApp, useTaskActions } from '../app-state'
 import { Capacity } from '../components/Capacity'
 import { CatchUp } from '../components/CatchUp'
+import { Path } from '../components/Path'
+import { Suggestions } from '../components/Suggestions'
 import { RoutineItems, routineNote } from '../components/RoutineCard'
 import { TaskRow } from '../components/TaskRow'
 import { bestie } from '../lib/bestie'
@@ -23,10 +25,12 @@ export function Today() {
   const { tasks, routines, day, level, settings } = useApp()
   const [showHeld, setShowHeld] = useState(false)
   const { visible, held, done } = planDay(tasks, day, level)
-  const due = routinesFor(routines, day)
+  const due = routinesFor(routines.filter((r) => !r.childId), day)
   return (
     <>
       <div className="page-top"><div><h1>{isQuest() ? 'Today’s quests' : 'Today'}</h1><p>{longDay(day)}</p></div><Capacity /></div>
+      {!settings.quiet && settings.mode !== 'rpg' && <Path done={done} ahead={visible} />}
+      <Suggestions topics={['tasks', 'inbox']} />
       <CatchUp />
       <div className="split">
         <section>

@@ -14,12 +14,14 @@ export interface Tokens {
 }
 export interface Theme { name: string; dark?: boolean; display: string; corner: string; tokens: Tokens }
 
+const fraunces = "'Fraunces Variable', Georgia, serif"
 const gabarito = "'Gabarito Variable', system-ui, sans-serif"
 
 export const THEMES: Record<string, Theme> = {
-  lavender: { name: 'Soft Lavender', display: gabarito, corner: '22px', tokens: {
-    ground: '#e9e3f8', panel: '#faf8ff', ink: '#2a1f4a', soft: '#564b79', line: '#a99dcd', accent: '#5a3aa6', onAccent: '#ffffff', glow: '#ffc24b',
-    now: '#d3c6f2', routine: '#c3e5dd', dump: '#ffe3a3', week: '#c6ddf7', wins: '#f8cfdd' } },
+  // The values in the dashboard design guide, with secondary text darkened a little to pass contrast on every tint.
+  lavender: { name: 'Lavender', display: fraunces, corner: '20px', tokens: {
+    ground: '#f6f3f9', panel: '#fffeff', ink: '#2b2239', soft: '#645c6e', line: '#cfc3de', accent: '#7855a5', onAccent: '#ffffff', glow: '#f2c55c',
+    now: '#ede5f7', routine: '#e6efe5', dump: '#f6edcf', week: '#e5e5f7', wins: '#f5e5ec' } },
   blue: { name: 'Calm Blue', display: gabarito, corner: '16px', tokens: {
     ground: '#dcebf5', panel: '#f7fbfe', ink: '#12314a', soft: '#3b5972', line: '#8fb0c8', accent: '#1f6091', onAccent: '#ffffff', glow: '#7fd0c0',
     now: '#b9d8ee', routine: '#c2e6de', dump: '#e9e4c4', week: '#cfd6f0', wins: '#d5e3ea' } },

@@ -1,5 +1,6 @@
 import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/atkinson-hyperlegible-next/index.css'
+import '@fontsource-variable/fraunces/index.css'
 import '@fontsource-variable/gabarito/index.css'
 import '@fontsource/young-serif/index.css'
 import '@fontsource-variable/pixelify-sans/index.css'

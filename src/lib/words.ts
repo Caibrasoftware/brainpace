@@ -4,6 +4,8 @@
  */
 const QUEST: Record<string, string> = {
   // Navigation and page names
+  Me: 'Hero', Family: 'Party', Kitchen: 'Tavern', Money: 'Treasury', Kids: 'Young heroes', Rewind: 'Chronicle', 'Bestie Lab': 'Bard’s corner', Calendar: 'Road ahead', Groceries: 'Provisions',
+  'Today’s priorities': 'Today’s quests', 'Calendar overview': 'The road ahead', 'At home': 'The homestead', 'Dinner ideas': 'Tavern specials', 'On repeat': 'The bard’s playlist', 'Little wins': 'Small victories', 'A note from Bestie': 'A verse from Bestie', 'What would make today feel good?': 'Which quest would make today feel good?', 'Add a priority': 'Add a quest', 'Save thought': 'Stash it', 'Shared responsibilities': 'Party quests', 'Add a chore': 'Add a party quest', 'Add chore': 'Add quest',
   Home: 'Map', Today: 'Quests', 'Brain dump': 'Satchel', Tasks: 'Quest log', Routines: 'Rituals', Progress: 'Chronicle', Household: 'Party',
   'Add something': 'New quest',
   // Capacity

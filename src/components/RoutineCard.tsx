@@ -4,7 +4,7 @@ import { showTime } from '../lib/dates'
 import { itemsFor, logId } from '../lib/plan'
 import { CheckButton } from './ui'
 
-export function RoutineItems({ routine: r }: { routine: Item<'routine'> }) {
+export function useRoutineItems(r: Item<'routine'>) {
   const { logs, day, level } = useApp()
   const id = logId(r.id, day)
   const log = logs.find((l) => l.id === id)
@@ -17,6 +17,11 @@ export function RoutineItems({ routine: r }: { routine: Item<'routine'> }) {
       return { doneItemIds: next, finishedAt: items.every((i) => next.includes(i.id)) ? (now.finishedAt ?? Date.now()) : null }
     })
   }
+  return { items, done, toggle }
+}
+
+export function RoutineItems({ routine }: { routine: Item<'routine'> }) {
+  const { items, done, toggle } = useRoutineItems(routine)
   return (
     <ul className="rows">{items.map((i) => (
       <li key={i.id} className={done.includes(i.id) ? 'row done' : 'row'}>

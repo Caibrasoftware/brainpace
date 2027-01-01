@@ -3,10 +3,7 @@ import { useApp } from '../app-state'
 import { Choice, Dialog, Toggle } from '../components/ui'
 import { clearDevice, exportAll, importAll, saveSettings } from '../data/store'
 import { useSync } from '../data/sync'
-import type { Tone } from '../data/types'
-import { bestie } from '../lib/bestie'
 import { ModePicker, ThemePicker } from './Home'
-import { say } from '../lib/words'
 
 export function SettingsPage() {
   const { settings: s } = useApp()
@@ -29,11 +26,7 @@ export function SettingsPage() {
           <Toggle label="High contrast" on={s.highContrast} onChange={(highContrast) => void saveSettings({ highContrast })} />
           <Toggle label="Reduce motion" hint="Your device’s own setting is always followed too." on={s.reduceMotion} onChange={(reduceMotion) => void saveSettings({ reduceMotion })} />
         </section>
-        <section><h2>{say('Bestie')}</h2>
-          <Choice<Tone> label="How should Bestie talk to you?" value={s.tone} onChange={(tone) => void saveSettings({ tone })} options={[{ value: 'gentle', label: 'Gentle' }, { value: 'direct', label: 'Direct' }, { value: 'unhinged', label: 'Unhinged' }, { value: 'off', label: 'Off' }]} />
-          {s.tone === 'unhinged' && <Toggle label="Allow swearing" on={s.swearing} onChange={(swearing) => void saveSettings({ swearing })} />}
-          {s.tone !== 'off' && <p className="says">{bestie('hello', s.tone, s.swearing, 1)}</p>}
-        </section>
+        <section><h2>Bestie</h2><p>Voice, greeting and off-limits subjects are in Bestie Lab.</p><div><a className="button" href="#bestie-lab">Open Bestie Lab</a></div></section>
         {!__PREVIEW__ && <Reminders />}
         <YourData />
       </div>
@@ -48,7 +41,7 @@ function Reminders() {
   return (
     <section><h2>Reminders</h2>
       <p>Off unless you turn them on. They arrive while BrainPace is open on this device, including in a background tab. They can’t reach you when it’s fully closed.</p>
-      <Toggle label="Tasks with a time" on={s.remindTasks} onChange={(remindTasks) => void saveSettings({ remindTasks })} />
+      <Toggle label="Tasks, events and dinner" on={s.remindTasks} onChange={(remindTasks) => void saveSettings({ remindTasks })} />
       <Toggle label="Routines with a start time" on={s.remindRoutines} onChange={(remindRoutines) => void saveSettings({ remindRoutines })} />
       {(s.remindTasks || s.remindRoutines) && <>
         {supported && allowed === 'default' && <button type="button" onClick={() => void Notification.requestPermission().then(setAllowed)}>Show them as device notifications</button>}

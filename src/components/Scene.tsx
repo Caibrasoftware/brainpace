@@ -33,14 +33,14 @@ export function Scene() {
     if (!el) return
     const still = motionOff()
     el.querySelectorAll<SVGElement>('[data-layer]').forEach((g, i) => { const l = LAYERS[i]; g.style.transform = still ? '' : `translate3d(${(l.drift * p).toFixed(1)}px,${(-l.rise * p).toFixed(1)}px,0)` })
-    const orb = el.querySelector<HTMLElement>('.orb')!
-    orb.style.transform = still ? '' : `translate3d(${(-p * innerWidth * 0.55).toFixed(1)}px,${(-Math.sin(p * Math.PI) * innerHeight * 0.16).toFixed(1)}px,0)`
+    const orb = el.querySelector<HTMLElement>('.orb')
+    if (orb) orb.style.transform = still ? '' : `translate3d(${(-p * innerWidth * 0.55).toFixed(1)}px,${(-Math.sin(p * Math.PI) * innerHeight * 0.16).toFixed(1)}px,0)`
     el.querySelectorAll<HTMLElement>('.cloud').forEach((c, i) => { c.style.transform = still ? '' : `translate3d(${(y * (i % 2 ? -0.12 : 0.18)).toFixed(1)}px,0,0)` })
   })
   if (s.quiet || s.highContrast) return null
   return (
     <div className="scene" ref={box} aria-hidden>
-      <div className="orb" />
+      {rpg && <div className="orb" />}
       {rpg && [[8, 16], [46, 9], [74, 24]].map(([x, y], i) => <svg key={i} className="cloud" viewBox="0 0 120 50" style={{ left: `${x}%`, top: `${y}%` }}><path d="M18 46Q0 44 4 30 8 18 24 22 30 2 52 6 70 8 74 22 92 14 102 26 120 32 106 46Z" /></svg>)}
       <svg className="hills" viewBox="0 0 2000 620" preserveAspectRatio="xMidYMax slice">
         {ridges.map((d, i) => <g key={i} data-layer className={`hill-${i}`}><path d={d} />{rpg && i === 1 && <path d="M1290 340V232h14v12h12v-12h14v12h12v-12h14v34h34v-70h-6l26-46 26 46h-6v70h34v-34h14v12h12v-12h14v12h12v-12h14v130Z" />}</g>)}

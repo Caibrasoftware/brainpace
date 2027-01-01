@@ -19,7 +19,8 @@ const STARTERS: [string, () => Routine['items']][] = [
 const daysText = (d: number[]) => d.length === 7 ? 'Every day' : d.length === 0 ? 'Paused, no days set' : [...d].sort().join() === '1,2,3,4,5' ? 'Weekdays' : [...d].sort().join() === '0,6' ? 'Weekends' : [...d].sort().map((n) => WEEKDAYS[n].slice(0, 3)).join(', ')
 
 export function Routines() {
-  const { routines, day, level } = useApp()
+  const { routines: every, day, level } = useApp()
+  const routines = every.filter((r) => !r.childId)
   const [editing, setEditing] = useState<Item<'routine'> | null>(null)
   const start = (name: string, items: Routine['items']) => setEditing({ id: newId(), name, days: EVERY, time: null, items, createdAt: Date.now() })
   return (
@@ -35,12 +36,12 @@ export function Routines() {
         </section>
       })}</div>
       {routines.length < 3 && <section><h2>Start from one of these</h2><div className="buttons">{STARTERS.filter(([n]) => !routines.some((r) => r.name === n)).map(([n, items]) => <button key={n} type="button" onClick={() => start(n, items())}>{n}</button>)}</div></section>}
-      {editing && <Editor key={editing.id} routine={editing} saved={routines.some((r) => r.id === editing.id)} onClose={() => setEditing(null)} />}
+      {editing && <RoutineEditor key={editing.id} routine={editing} saved={routines.some((r) => r.id === editing.id)} onClose={() => setEditing(null)} />}
     </>
   )
 }
 
-function Editor({ routine, saved, onClose }: { routine: Item<'routine'>; saved: boolean; onClose: () => void }) {
+export function RoutineEditor({ routine, saved, onClose }: { routine: Item<'routine'>; saved: boolean; onClose: () => void }) {
   const { toast } = useApp()
   const [r, setR] = useState(routine)
   const [text, setText] = useState('')
@@ -60,11 +61,11 @@ function Editor({ routine, saved, onClose }: { routine: Item<'routine'>; saved: 
         <label key={n}><input type="checkbox" checked={r.days.includes(n)} onChange={() => set({ days: r.days.includes(n) ? r.days.filter((d) => d !== n) : [...r.days, n] })} /><span aria-label={WEEKDAYS[n]}>{WEEKDAYS[n].slice(0, 2)}</span></label>))}</div></fieldset>
       <label className="field short">Start time, if it has one<input type="time" value={r.time ?? ''} onChange={(e) => set({ time: e.target.value || null })} /></label>
       <section className="steps"><h3>What’s in it</h3>
-        <p>Tick “Low days” on the few that matter most. On a low day, only those show.</p>
+        {!r.childId && <p>Tick “Low days” on the few that matter most. On a low day, only those show.</p>}
         <ul className="rows">{r.items.map((i, n) => (
           <li key={i.id} className="row">
             <input aria-label={`Item ${n + 1}`} value={i.title} onChange={(e) => set({ items: r.items.map((x) => (x.id === i.id ? { ...x, title: e.target.value } : x)) })} />
-            <label className="tick"><input type="checkbox" checked={i.short} onChange={() => set({ items: r.items.map((x) => (x.id === i.id ? { ...x, short: !x.short } : x)) })} />Low days</label>
+            {!r.childId && <label className="tick"><input type="checkbox" checked={i.short} onChange={() => set({ items: r.items.map((x) => (x.id === i.id ? { ...x, short: !x.short } : x)) })} />Low days</label>}
             <button type="button" className="icon" aria-label={`Move item ${n + 1} up`} disabled={n === 0} onClick={() => swap(n, n - 1)}><ArrowUp aria-hidden /></button>
             <button type="button" className="icon" aria-label={`Move item ${n + 1} down`} disabled={n === r.items.length - 1} onClick={() => swap(n, n + 1)}><ArrowDown aria-hidden /></button>
             <button type="button" className="icon" aria-label={`Remove item ${n + 1}`} onClick={() => set({ items: r.items.filter((x) => x.id !== i.id) })}><X aria-hidden /></button>

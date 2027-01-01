@@ -29,7 +29,7 @@ A private repository needs a paid GitHub plan for Pages. The published site is p
 GitHub Pages only serves files, so accounts and sync live in a [Supabase](https://supabase.com) project.
 
 1. Create a project. Pick its region with care: that is where people's private data will be kept.
-2. In the SQL editor, run all of `supabase/migrations/0001_accounts.sql`, once.
+2. In the SQL editor, run each file in `supabase/migrations/` once, in order.
 3. In Authentication, URL Configuration: set the Site URL and a Redirect URL to `https://caibrasoftware.github.io/brainpace/`. Add `http://localhost:4173/` as a Redirect URL for local work.
 4. In Authentication, Providers, Email: keep "Confirm email" on, and set the minimum password length to 10.
 5. In GitHub: Settings, Secrets and variables, Actions, **Variables**: add `SUPABASE_URL` and `SUPABASE_KEY` (the *publishable* key, never the secret or service_role one). Run the workflow again.
@@ -39,21 +39,26 @@ For local work, copy `.env.example` to `.env` and fill in the same two values.
 
 ## What's in it
 
-| MVP item | Where |
+| Module | What it does |
 | --- | --- |
-| Responsive application shell | Sidebar on computers, bottom bar on phones, installable when hosted |
-| Personal dashboard | Home. "Arrange this page" hides and reorders boxes |
-| Today view | Today |
-| Quick task capture | "Add something", the + on phones, or the N key |
-| Brain Dump | Brain dump: one thought per line, sort later |
-| Task breakdown | Steps inside a task, with starter suggestions |
-| One flexible routine | Routines: any number, each with a short version for low days |
-| Task completion and progress | Progress: no streaks, scores or targets |
-| Basic themes | Six themes, text size, spacing, quiet screen, high contrast, reduced motion |
-| Personal notification preferences | Reminders: off by default, daily limit, quiet hours |
-| Account and data persistence | Saved on the device first, synced when signed in, export and import. See Accounts below |
+| Home | Nine widgets that read from everything else. Hide, reorder or restore them |
+| Me | Today, tasks with steps, brain dump, routines, focus timer, calendar |
+| Family | Shared chores, including weekly ones, and events for the people at home |
+| Together | Send love, check in, date ideas. Notes pass only between two people who chose each other |
+| Kitchen | Dinner ideas, a week plan, recipes (yours and 24 built in), cooking steps, groceries, what's at home |
+| Money | Bills, spending, income, limits and savings, typed in by hand |
+| Kids | Picture routines and each child's week |
+| Rewind | What happened lately, interests, listening history from a Spotify export, a short weekly reset |
+| Bestie Lab | Voice, greeting, and subjects that are off limits, tried out before saving |
 
-Four things from later phases are here because the MVP needs them to feel like BrainPace: the daily capacity question (Survival Mode), the welcome back after a break (Recovery Mode), letting tasks go without deleting them, and Bestie's preset voices.
+## How things connect
+
+- **One line goes where it belongs.** "Dentist Tuesday 3pm" is an event, "milk and eggs" are groceries, "hydro $84 due the 15th" is a bill. The guess is always shown and can be changed. Rules: `src/lib/understand.ts`.
+- **Suggestions come with a reason, and wait to be pressed.** They read every module: a planned dinner's missing ingredients, a bill coming up, getting ready for a birthday, a big task with no steps. Rules: `src/lib/suggest.ts`.
+- **Dinner ideas** follow the cupboard, the evening's calendar, capacity, what was eaten lately and what's off the menu. Taking a dinner off the plan also takes its groceries off the list, and leaves anything typed by hand. Rules: `src/lib/kitchen.ts`.
+- **The calendar** gathers events, timed tasks, dinners, bills and chores: `src/lib/agenda.ts`.
+
+None of this is AI, and none of it leaves the device unless the person has an account.
 
 ## RPG mode
 
@@ -67,10 +72,13 @@ Settings has a Mode switch: Regular or RPG. Both use the same data, so switching
 ## What it doesn't do yet
 
 - Reminders only arrive while the app is open. Reaching a closed app needs web push.
-- Children's accounts. Sign-up asks people to confirm they are 13 or older, and nothing more. Consent and privacy law for younger children are still open in section 17 of the spec.
-- No AI. Suggested steps come from word matching in `src/lib/steps.ts`, and Bestie's lines are written in `src/lib/bestie.ts`.
-- No Together, Kids, Kitchen or Money modules, and no paid memberships. Household covers people and shared chores only.
-- A privacy policy and terms. You need both before inviting the public.
+- Only chores and partner notes are shared between people. Calendars, groceries, dinner votes and budgets are private to each person.
+- No live connection to Spotify, Apple Music, Google Calendar or a bank.
+- No AI. Reading a line, suggesting steps and Bestie's lines are all plain rules and written text.
+- Allergen filtering goes by the usual contents of an ingredient. It is not a safety check, and the app says so.
+- Recipe costs are rough guesses.
+- Children's accounts. A child here is only a name in a parent's own data. Consent and privacy law are still open in section 17 of the spec.
+- Paid memberships, a privacy policy and terms.
 - Data in Supabase is not end-to-end encrypted: whoever runs the project can read it. The Account page says so.
 
 ## Accounts
@@ -88,12 +96,13 @@ React, TypeScript and Vite, with Dexie (IndexedDB) on the device and Supabase fo
 src/data/      types, on-device storage, sync, accounts, household
 src/lib/       the rules: capacity, reminders, themes, Bestie, focus, scrolling
 src/pages/     one file per screen
+src/widgets/   the Home widgets
 src/components/
 supabase/      the database, as migrations
 tests/         rules, contrast, database, and browser tests
 ```
 
-- **Adding a module:** add a record kind in `src/data/types.ts` (its shape in `store.ts`, and the allowed kinds in a new migration), then a page in `src/App.tsx`. Storage, sync, export and navigation pick it up.
+- **Adding a module:** add a record kind in `src/data/types.ts` (and its shape in `store.ts`), then a page in `src/App.tsx` and, if it earns one, a widget in `src/widgets/`. Storage, sync, export and navigation pick it up.
 - **Adding a theme:** add an entry in `src/lib/themes.ts`. A test checks that its text is readable.
 - **Conflicts:** when two devices edit the same item, the newest edit wins for that whole item.
 - **Scrolling:** the hills, sun and trail are in `src/components/Scene.tsx`. They stay still under Reduce motion, and disappear on the quiet and high contrast screens.
@@ -103,7 +112,7 @@ tests/         rules, contrast, database, and browser tests
 ## Tests
 
 ```
-npm test                          # rules, themes, database
+npm test                          # rules, connections, themes, database
 npx playwright install chromium   # once
 npm run test:e2e                  # browser: two devices, password reset, a shared household
 ```

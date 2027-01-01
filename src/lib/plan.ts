@@ -38,6 +38,7 @@ export const routinesFor = <R extends Routine>(routines: R[], day: string) =>
 /** Low days use the short version when the routine has one. */
 export const itemsFor = (r: Routine, level: Level) => {
   const short = r.items.filter((i) => i.short)
-  return level === 'low' && short.length ? short : r.items
+  // A child's routine doesn't shrink because a parent is tired.
+  return level === 'low' && short.length && !r.childId ? short : r.items
 }
 export const logId = (routineId: string, day: string) => `log-${routineId}-${day}`
